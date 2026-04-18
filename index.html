@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnimaLong</title>
+
+<style>
+body {margin:0;font-family:Arial;background:#f7f9f8;color:#333;}
+
+header {
+display:flex;
+justify-content:space-between;
+padding:1rem 5%;
+background:white;
+position:sticky;top:0;
+}
+
+nav a {margin:0 10px;cursor:pointer;font-weight:bold;}
+
+.hero {
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:4rem 5%;
+background:#2c3e50;color:white;
+}
+
+.hero img {width:250px;border-radius:12px;}
+
+.btn {
+background:#27ae60;color:white;
+padding:1rem;border:none;border-radius:10px;cursor:pointer;
+margin-top:10px;
+}
+
+.card {
+background:white;
+max-width:520px;
+margin:2rem auto;
+padding:2rem;
+border-radius:12px;
+box-shadow:0 10px 40px rgba(0,0,0,0.1);
+}
+
+.section {display:none;padding:3rem 5%;}
+.active {display:block;}
+
+.supplement {
+border:1px solid #ddd;
+padding:1rem;
+margin:10px 0;
+border-radius:10px;
+}
+
+.doctor {
+display:flex;
+gap:1rem;
+margin-top:2rem;
+}
+.doctor img {width:70px;border-radius:50%;}
+</style>
+</head>
+
+<body>
+
+<header>
+<strong>AnimaLong</strong>
+
+<nav>
+<a onclick="showSection('home')">Home</a>
+<a onclick="showSection('about')">Über uns</a>
+<a onclick="showSection('contact')">Kontakt</a>
+<a onclick="showSection('partners')">Partner</a>
+</nav>
+</header>
+
+<!-- HOME -->
+<div id="home" class="active">
+
+<section class="hero">
+<div>
+<h1>Gesunde Jahre für dein Haustier</h1>
+<p>Individuelle Analyse & Prävention</p>
+<button class="btn" onclick="start()">Analyse starten</button>
+</div>
+
+<div>
+<img src="https://images.unsplash.com/photo-1552053831-71594a27632d">
+<img src="https://images.unsplash.com/photo-1518791841217-8f162f1e1131">
+</div>
+</section>
+
+<div class="card" id="form" style="display:none;">
+<p id="progress">Schritt 1 von 3</p>
+
+<div id="step1">
+<select id="animal" onchange="updateBreeds()">
+<option value="dog">Hund</option>
+<option value="cat">Katze</option>
+</select>
+
+<select id="breed1"></select>
+
+<label><input type="checkbox" onchange="toggleMix(this)"> Mischling</label>
+
+<div id="mixContainer" style="display:none;">
+<select id="breed2"></select>
+</div>
+
+<button class="btn" onclick="next(2)">Weiter</button>
+</div>
+
+<div id="step2" style="display:none;">
+<input type="number" id="age" placeholder="Alter">
+
+<h3>Gesundheit</h3>
+<label><input type="checkbox" class="health" value="Gelenkprobleme"> Gelenkprobleme</label><br>
+<label><input type="checkbox" class="health" value="Herzprobleme"> Herzprobleme</label><br>
+<label><input type="checkbox" class="health" value="Übergewicht"> Übergewicht</label><br>
+
+<h3>Operationen</h3>
+<label><input type="checkbox" id="operation"> Frühere OP</label>
+
+<button class="btn" onclick="back(1)">Zurück</button>
+<button class="btn" onclick="next(3)">Weiter</button>
+</div>
+
+<div id="step3" style="display:none;">
+<input type="email" id="email" placeholder="Email">
+
+<button class="btn" onclick="back(2)">Zurück</button>
+<button class="btn" onclick="result()">Analyse starten</button>
+</div>
+
+</div>
+
+<div id="result" class="card" style="display:none;">
+<h2>Individuelle Analyse 🐾</h2>
+
+<p id="output"></p>
+
+<h3>Empfohlene Prävention</h3>
+<div id="supplements"></div>
+
+<div class="doctor">
+<img src="https://randomuser.me/api/portraits/men/45.jpg">
+<div>
+<strong>Dr. med. vet. Weber</strong>
+<p>Frühe Prävention kann die Lebensqualität deutlich verbessern.</p>
+</div>
+</div>
+</div>
+
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="section">
+<h2>Unsere Mission</h2>
+<p>
+AnimaLong wurde aus Liebe zu Tieren gegründet.  
+Wir glauben, dass jedes Haustier ein langes, gesundes Leben verdient.
+</p>
+<p>
+Mit moderner Technologie und datenbasierter Analyse helfen wir Tierhaltern,
+frühzeitig Risiken zu erkennen und gezielt vorzubeugen.
+</p>
+<p>
+Denn jedes zusätzliche gesunde Jahr ist unbezahlbar.
+</p>
+</div>
+
+<!-- CONTACT -->
+<div id="contact" class="section">
+<h2>Kontakt</h2>
+<p>Email: kontakt@animalong.de</p>
+<p>Tel: +49 123 456789</p>
+</div>
+
+<!-- PARTNERS -->
+<div id="partners" class="section">
+<h2>Partner</h2>
+<p>Dr. Müller (Tierarzt)</p>
+<p>PetHealth Labs</p>
+</div>
+
+<script>
+
+// ===== BREEDS =====
+const dogBreeds = ["Labrador Retriever","Golden Retriever","Bulldogge","Dackel","Chihuahua","Australian Shepherd","Border Collie","Boxer"];
+const catBreeds = ["Hauskatze","Maine Coon","Perser","Siam","Bengal"];
+
+// NAV
+function showSection(id){
+document.querySelectorAll('.section, #home').forEach(el=>el.style.display='none');
+document.getElementById(id).style.display='block';
+}
+
+// FLOW
+function start(){
+document.getElementById("form").style.display="block";
+updateBreeds();
+}
+
+function updateBreeds(){
+let list=document.getElementById("animal").value==="dog"?dogBreeds:catBreeds;
+let b1=document.getElementById("breed1");
+let b2=document.getElementById("breed2");
+
+b1.innerHTML="";b2.innerHTML="";
+list.forEach(b=>{
+b1.add(new Option(b,b));
+b2.add(new Option(b,b));
+});
+}
+
+function toggleMix(el){
+document.getElementById("mixContainer").style.display=el.checked?"block":"none";
+}
+
+function next(s){showStep(s);}
+function back(s){showStep(s);}
+
+function showStep(s){
+["step1","step2","step3"].forEach(id=>document.getElementById(id).style.display="none");
+document.getElementById("step"+s).style.display="block";
+document.getElementById("progress").innerText="Schritt "+s+" von 3";
+}
+
+// ===== ANALYSE ENGINE =====
+function generateAnalysis(breeds, age, conditions, operation){
+
+let risks=[], rec=[], supp=[];
+
+breeds.forEach(b=>{
+if(b.includes("Retriever")){
+risks.push("Gelenke");
+supp.push("Glucosamin","Omega-3");
+}
+if(b.includes("Bulldogge")){
+risks.push("Atmung");
+supp.push("Omega-3");
+}
+});
+
+if(age>7){
+risks.push("Alter");
+rec.push("regelmäßige Checks");
+supp.push("Multivitamin");
+}
+
+conditions.forEach(c=>{
+risks.push(c);
+
+if(c==="Gelenkprobleme"){supp.push("Glucosamin");rec.push("Schonende Bewegung");}
+if(c==="Herzprobleme"){supp.push("Taurin");rec.push("Herzüberwachung");}
+if(c==="Übergewicht"){rec.push("Ernährung anpassen");}
+});
+
+if(operation){
+rec.push("Regeneration unterstützen");
+supp.push("Vitamin-Komplex");
+}
+
+return {
+risks:[...new Set(risks)],
+rec:[...new Set(rec)],
+supp:[...new Set(supp)]
+};
+}
+
+// ===== RESULT =====
+function result(){
+
+let breed1=document.getElementById("breed1").value;
+let breed2=document.getElementById("breed2").value;
+let isMix=document.getElementById("mixContainer").style.display==="block";
+
+let breeds=isMix?[breed1,breed2]:[breed1];
+
+let age=parseInt(document.getElementById("age").value);
+
+let conditions=[];
+document.querySelectorAll('.health:checked').forEach(el=>conditions.push(el.value));
+
+let operation=document.getElementById("operation").checked;
+
+let data=generateAnalysis(breeds,age,conditions,operation);
+
+document.getElementById("form").style.display="none";
+document.getElementById("result").style.display="block";
+
+document.getElementById("output").innerHTML=`
+Risiken: <strong>${data.risks.join(", ")}</strong><br><br>
+Empfehlungen:<br>${data.rec.join("<br>")}
+`;
+
+document.getElementById("supplements").innerHTML=
+data.supp.map(s=>`
+<div class="supplement">
+<strong>${s}</strong>
+<p>Unterstützt gezielt die Gesundheit</p>
+<button class="btn">Produkt ansehen</button>
+</div>
+`).join("");
+}
+
+</script>
+
+</body>
+</html>
